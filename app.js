@@ -99,7 +99,7 @@ function ProductCard({ p, qty, onOpen, onAdd }) {
       <div className="p-2.5 flex flex-col gap-1.5 flex-1">
         <div className="text-sm font-semibold leading-tight text-neutral-900">{p.name}</div>
         <div className="flex flex-wrap gap-1">
-          {p.install && <Tag>Incluye instalación</Tag>}
+          {p.install && <Tag>Incluye instalación e IVA</Tag>}
           {p.req && <Tag>Req. aditamento</Tag>}
           {p.compat.length === 1 && <Tag dark>Solo {p.compat[0]}</Tag>}
         </div>
@@ -230,7 +230,7 @@ function Editor({ products, setProducts, units, setUnits, agency, setAgency, onC
                       <div className="sm:col-span-2"><label className={lab}>Especificación</label><input className={inp} value={p.spec} onChange={(e) => upd(p.id, { spec: e.target.value })} /></div>
                       <div className="sm:col-span-2"><label className={lab}>Descripción</label><textarea rows={3} className={inp} value={p.desc} onChange={(e) => upd(p.id, { desc: e.target.value })} /></div>
                       <div className="flex gap-4 text-sm sm:col-span-2">
-                        <label className="flex items-center gap-1.5"><input type="checkbox" checked={p.install} onChange={(e) => upd(p.id, { install: e.target.checked })} />Incluye instalación</label>
+                        <label className="flex items-center gap-1.5"><input type="checkbox" checked={p.install} onChange={(e) => upd(p.id, { install: e.target.checked })} />Incluye instalación e IVA</label>
                         <label className="flex items-center gap-1.5"><input type="checkbox" checked={p.req} onChange={(e) => upd(p.id, { req: e.target.checked })} />Requiere aditamento previo</label>
                       </div>
                       <div className="sm:col-span-2">
@@ -555,7 +555,7 @@ function App() {
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-1">
-                  {detail.install && <Tag>Incluye instalación</Tag>}
+                  {detail.install && <Tag>Incluye instalación e IVA</Tag>}
                   {detail.req && <Tag>Requiere aditamento previo</Tag>}
                   <Tag>Precio con IVA · vigente 2026</Tag>
                 </div>
@@ -594,7 +594,7 @@ function App() {
           <tbody>
             {lines.map(({ p, qty }) => (
               <tr key={p.id} className="border-b border-neutral-300">
-                <td className="py-1.5">{p.name}{p.install ? " (incluye instalación)" : ""}</td>
+                <td className="py-1.5">{p.name}{p.install ? " (Incluye instalación e IVA)" : ""}</td>
                 <td>{ZONES[p.zone]}</td>
                 <td className="text-right">{qty}</td>
                 <td className="text-right">{money(p.price)}</td>
