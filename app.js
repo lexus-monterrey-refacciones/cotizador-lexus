@@ -396,25 +396,27 @@ function App() {
     wrap.style.cssText = "position:absolute;left:0;top:0;width:794px;background:#fff;z-index:99999;";
     const clone = src.cloneNode(true);
     clone.removeAttribute("id");
-    clone.style.display = "block";
+    clone.classList.remove("print-only");
+    clone.style.cssText = "display:block;width:794px;max-width:794px;height:auto;margin:0;box-sizing:border-box;background:#fff;color:#111;padding:40px;";
     wrap.appendChild(clone);
     document.body.appendChild(wrap);
+    wrap.querySelectorAll("tr").forEach((el) => { el.style.pageBreakInside = "avoid"; el.style.breakInside = "avoid"; });
     const nombre = (info.invitado.trim() || "Cliente").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_+|_+$/g, "");
     const fecha = new Date().toLocaleDateString("en-CA");
     window.scrollTo(0, 0);
     setBusy(true);
     setTimeout(() => {
       window.html2pdf().set({
-        margin: 0,
+        margin: [8, 0, 8, 0],
         filename: "Cotizacion_" + (nombre || "Cliente") + "_" + fecha + ".pdf",
         image: { type: "jpeg", quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0, backgroundColor: "#ffffff" },
+        html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0, x: 0, y: 0, windowWidth: 794, backgroundColor: "#ffffff" },
         jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-        pagebreak: { mode: ["css", "legacy"] }
+        pagebreak: { mode: ["css", "legacy"], avoid: "tr" }
       }).from(wrap).save()
         .catch(() => setToast("No se pudo generar el PDF"))
         .finally(() => { if (wrap.parentNode) document.body.removeChild(wrap); setBusy(false); });
-    }, 300);
+    }, 400);
   };
 
   const steps = [["1", "Unidad"], ["2", "Accesorios"], ["3", "XPEL"]];
