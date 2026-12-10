@@ -539,7 +539,7 @@ function App() {
             <div className="p-3 grid grid-cols-2 gap-2 border-b border-neutral-200">
               <input className={"col-span-2 border px-2 py-1.5 text-sm focus:outline-none focus:border-neutral-900 " + (info.invitado.trim() ? "border-neutral-300" : "border-red-400")} placeholder="Invitado" value={info.invitado} onChange={(e) => setInfo({ ...info, invitado: e.target.value })} />
               {/* NUEVO: campo de correo de vendedor */}
-              <input type="email" className="col-span-2 border border-neutral-300 px-2 py-1.5 text-sm focus:outline-none focus:border-neutral-900" placeholder="Correo del invitado" value={info.correo} onChange={(e) => setInfo({ ...info, correo: e.target.value })} />
+              <input type="email" className="col-span-2 border border-neutral-300 px-2 py-1.5 text-sm focus:outline-none focus:border-neutral-900" placeholder="Correo del vendedor" value={info.correo} onChange={(e) => setInfo({ ...info, correo: e.target.value })} />
               <input className="border border-neutral-300 px-2 py-1.5 text-sm focus:outline-none focus:border-neutral-900" placeholder="Teléfono" value={info.tel} onChange={(e) => setInfo({ ...info, tel: e.target.value })} />
               <input className={"border px-2 py-1.5 text-sm focus:outline-none focus:border-neutral-900 " + (info.vendedor.trim() ? "border-neutral-300" : "border-red-400")} placeholder="Vendedor *" value={info.vendedor} onChange={(e) => setInfo({ ...info, vendedor: e.target.value })} />
             </div>
@@ -631,7 +631,7 @@ function App() {
           <div>Teléfono: <b>{info.tel || "—"}</b></div>
           <div>Unidad: <b>{unitObj ? "LEXUS " + unit + " · " + unitObj.type : "—"}</b></div>
           <div>Vendedor: <b>{info.vendedor || "—"}</b></div>
-          {/* NUEVO: correo del invitado, solo si lo escriben */}
+          {/* NUEVO: correo del vendedor, solo si lo escriben */}
           {info.correo && <div className="col-span-2">Correo: <b>{info.correo}</b></div>}
         </div>
         <table className="w-full text-sm border-collapse">
