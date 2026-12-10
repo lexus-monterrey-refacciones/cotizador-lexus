@@ -393,7 +393,7 @@ function App() {
     const src = document.getElementById("hoja-cotizacion");
     if (!src) return;
     const wrap = document.createElement("div");
-    wrap.style.cssText = "position:fixed;left:0;top:0;width:794px;background:#fff;z-index:-1;";
+    wrap.style.cssText = "position:absolute;left:0;top:0;width:794px;background:#fff;z-index:99999;";
     const clone = src.cloneNode(true);
     clone.removeAttribute("id");
     clone.style.display = "block";
@@ -401,17 +401,20 @@ function App() {
     document.body.appendChild(wrap);
     const nombre = (info.invitado.trim() || "Cliente").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_+|_+$/g, "");
     const fecha = new Date().toLocaleDateString("en-CA");
+    window.scrollTo(0, 0);
     setBusy(true);
-    window.html2pdf().set({
-      margin: 0,
-      filename: "Cotizacion_" + (nombre || "Cliente") + "_" + fecha + ".pdf",
-      image: { type: "jpeg", quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
-      jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-      pagebreak: { mode: ["css", "legacy"] }
-    }).from(clone).save()
-      .catch(() => setToast("No se pudo generar el PDF"))
-      .then(() => { document.body.removeChild(wrap); setBusy(false); });
+    setTimeout(() => {
+      window.html2pdf().set({
+        margin: 0,
+        filename: "Cotizacion_" + (nombre || "Cliente") + "_" + fecha + ".pdf",
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0, backgroundColor: "#ffffff" },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+        pagebreak: { mode: ["css", "legacy"] }
+      }).from(wrap).save()
+        .catch(() => setToast("No se pudo generar el PDF"))
+        .finally(() => { if (wrap.parentNode) document.body.removeChild(wrap); setBusy(false); });
+    }, 300);
   };
 
   const steps = [["1", "Unidad"], ["2", "Accesorios"], ["3", "XPEL"]];
