@@ -138,32 +138,94 @@ function Login({ onClose }) {
 
 function History() {
   const [rows, setRows] = useState(null);
+  const [exporting, setExporting] = useState(false);
   useEffect(() => {
     db.collection("quotes").orderBy("createdAt", "desc").limit(50).get()
       .then((s) => setRows(s.docs.map((d) => ({ id: d.id, ...d.data() }))))
       .catch(() => setRows([]));
   }, []);
+
+  const exportExcel = () => {
+    if (!window.XLSX) { alert("No cargó la librería de Excel. Revisa index.html"); return; }
+    setExporting(true);
+    db.collection("quotes").orderBy("createdAt", "desc").get().then((s) => {
+      const docs = s.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const r2 = (n) => Math.round(n * 100) / 100;
+      const fmt = (r) => (r.createdAt ? r.createdAt.toDate().toLocaleString("es-MX") : "");
+      const resumen = docs.map((r) => {
+        const total = Number(r.total) || 0;
+        const sub = r2(total / 1.16);
+        return {
+          "Folio": r.folio || "",
+          "Fecha": fmt(r),
+          "Vendedor": r.vendedor || "",
+          "Invitado": r.invitado || "",
+          "Correo del invitado": r.correo || "",
+          "Teléfono del vendedor": r.tel || "",
+          "Unidad": r.unit ? "LEXUS " + r.unit : "",
+          "Conceptos": (r.lines || []).map((l) => l.qty + "x " + l.name).join(", "),
+          "Subtotal sin IVA": sub,
+          "IVA 16%": r2(total - sub),
+          "Total con IVA": total
+        };
+      });
+      const detalle = [];
+      docs.forEach((r) => {
+        (r.lines || []).forEach((l) => {
+          const qty = Number(l.qty) || 0;
+          const price = Number(l.price) || 0;
+          detalle.push({
+            "Folio": r.folio || "",
+            "Fecha": fmt(r),
+            "Vendedor": r.vendedor || "",
+            "Invitado": r.invitado || "",
+            "Unidad": r.unit ? "LEXUS " + r.unit : "",
+            "Clave": l.id || "",
+            "Producto": l.name || "",
+            "Cantidad": qty,
+            "Precio unitario (con IVA)": price,
+            "Importe (con IVA)": r2(price * qty)
+          });
+        });
+      });
+      const wb = window.XLSX.utils.book_new();
+      const ws1 = window.XLSX.utils.json_to_sheet(resumen);
+      ws1["!cols"] = [{ wch: 12 }, { wch: 20 }, { wch: 18 }, { wch: 22 }, { wch: 28 }, { wch: 18 }, { wch: 12 }, { wch: 60 }, { wch: 16 }, { wch: 12 }, { wch: 16 }];
+      const ws2 = window.XLSX.utils.json_to_sheet(detalle);
+      ws2["!cols"] = [{ wch: 12 }, { wch: 20 }, { wch: 18 }, { wch: 22 }, { wch: 12 }, { wch: 10 }, { wch: 40 }, { wch: 10 }, { wch: 22 }, { wch: 18 }];
+      window.XLSX.utils.book_append_sheet(wb, ws1, "Cotizaciones");
+      window.XLSX.utils.book_append_sheet(wb, ws2, "Detalle");
+      window.XLSX.writeFile(wb, "Cotizaciones_Lexus_" + new Date().toLocaleDateString("en-CA") + ".xlsx");
+    }).catch(() => alert("No se pudo generar el Excel")).finally(() => setExporting(false));
+  };
+
   if (!rows) return <div className="text-sm text-neutral-500">Cargando…</div>;
   if (!rows.length) return <div className="bg-white border border-neutral-200 p-6 text-sm text-neutral-500 text-center">Aún no hay cotizaciones.</div>;
   return (
-    <div className="bg-white border border-neutral-200 divide-y divide-neutral-200">
-      {rows.map((r) => (
-        <div key={r.id} className="p-3 text-sm flex flex-wrap justify-between gap-2">
-          <div>
-            <div className="font-semibold">{r.folio} · LEXUS {r.unit}</div>
-            <div className="text-xs text-neutral-500">Vendedor: {r.vendedor} · Invitado: {r.invitado}</div>
-            <div className="text-xs text-neutral-500">{(r.lines || []).map((l) => l.qty + "x " + l.name).join(", ")}</div>
+    <div>
+      <div className="flex justify-end mb-3">
+        <button onClick={exportExcel} disabled={exporting} className="bg-neutral-900 text-white text-xs uppercase tracking-widest px-4 py-2.5 hover:bg-neutral-700 disabled:opacity-50">
+          {exporting ? "Generando…" : "Descargar Excel"}
+        </button>
+      </div>
+      <div className="bg-white border border-neutral-200 divide-y divide-neutral-200">
+        {rows.map((r) => (
+          <div key={r.id} className="p-3 text-sm flex flex-wrap justify-between gap-2">
+            <div>
+              <div className="font-semibold">{r.folio} · LEXUS {r.unit}</div>
+              <div className="text-xs text-neutral-500">Vendedor: {r.vendedor} · Invitado: {r.invitado}</div>
+              <div className="text-xs text-neutral-500">{(r.lines || []).map((l) => l.qty + "x " + l.name).join(", ")}</div>
+            </div>
+            <div className="text-right">
+              <div className="font-bold tabular-nums">{money(r.total)}</div>
+              <div className="text-xs text-neutral-500">{r.createdAt ? r.createdAt.toDate().toLocaleString("es-MX") : ""}</div>
+            </div>
           </div>
-          <div className="text-right">
-            <div className="font-bold tabular-nums">{money(r.total)}</div>
-            <div className="text-xs text-neutral-500">{r.createdAt ? r.createdAt.toDate().toLocaleString("es-MX") : ""}</div>
-          </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }
-
 function Editor({ products, setProducts, units, setUnits, agency, setAgency, onClose, onReset }) {
   const [tab, setTab] = useState("prod");
   const [open, setOpen] = useState(null);
