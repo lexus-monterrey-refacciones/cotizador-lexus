@@ -374,6 +374,7 @@ function App() {
     if (!info.vendedor.trim() || !info.invitado.trim()) { setToast("Captura Vendedor e Invitado para continuar"); return false; }
     db.collection("quotes").add({
       folio, vendedor: info.vendedor.trim(), invitado: info.invitado.trim(), tel: info.tel || "", unit, total,
+      correo: (info.correo || "").trim(),
       lines: lines.map(({ p, qty }) => ({ id: p.id, name: p.name, qty, price: p.price })),
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     }).catch(() => {});
