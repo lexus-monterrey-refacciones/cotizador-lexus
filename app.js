@@ -386,62 +386,92 @@ function App() {
   };
 
   // NUEVO: descargar la cotización como archivo PDF
-  const downloadPdf = () => {
+ const downloadPdf = () => {
     if (busy) return;
-    if (!window.html2pdf) { setToast("No cargó la librería de PDF. Revisa index.html"); return; }
+    const JP = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+    if (!JP) { setToast("No cargó la librería de PDF. Revisa index.html"); return; }
     if (!registrar()) return;
-    const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    const fechaTxt = new Date().toLocaleDateString("es-MX");
-    const filas = lines.map(({ p, qty }) =>
-      '<tr style="page-break-inside:avoid;">' +
-      '<td style="padding:7px 4px;border-bottom:1px solid #ccc;">' + esc(p.name) + (p.install ? " (Incluye instalación e IVA)" : "") + '</td>' +
-      '<td style="padding:7px 4px;border-bottom:1px solid #ccc;">' + esc(ZONES[p.zone]) + '</td>' +
-      '<td style="padding:7px 4px;border-bottom:1px solid #ccc;text-align:right;">' + qty + '</td>' +
-      '<td style="padding:7px 4px;border-bottom:1px solid #ccc;text-align:right;">' + esc(money(p.price)) + '</td>' +
-      '<td style="padding:7px 4px;border-bottom:1px solid #ccc;text-align:right;">' + esc(money(p.price * qty)) + '</td>' +
-      '</tr>'
-    ).join("");
-    const html =
-      '<div style="width:794px;box-sizing:border-box;padding:40px;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif;font-size:13px;">' +
-      '<table style="width:100%;border-collapse:collapse;border-bottom:2px solid #111;margin-bottom:16px;"><tr>' +
-      '<td style="padding-bottom:10px;"><div style="font-size:26px;letter-spacing:6px;font-weight:300;">LEXUS</div><div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;">' + esc(agency) + '</div></td>' +
-      '<td style="padding-bottom:10px;text-align:right;"><div style="font-weight:bold;font-size:14px;">Cotización de accesorios</div><div>Folio ' + esc(folio) + ' · ' + fechaTxt + '</div></td>' +
-      '</tr></table>' +
-      '<table style="width:100%;border-collapse:collapse;margin-bottom:16px;">' +
-      '<tr><td style="padding:3px 0;width:50%;">Invitado: <b>' + esc(info.invitado || "—") + '</b></td><td style="padding:3px 0;">Teléfono del vendedor: <b>' + esc(info.tel || "—") + '</b></td></tr>' +
-      '<tr><td style="padding:3px 0;">Unidad: <b>' + esc(unitObj ? "LEXUS " + unit + " · " + unitObj.type : "—") + '</b></td><td style="padding:3px 0;">Vendedor: <b>' + esc(info.vendedor || "—") + '</b></td></tr>' +
-      (info.correo ? '<tr><td colspan="2" style="padding:3px 0;">Correo: <b>' + esc(info.correo) + '</b></td></tr>' : '') +
-      '</table>' +
-      '<table style="width:100%;border-collapse:collapse;">' +
-      '<thead><tr style="border-bottom:1px solid #111;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:1px;">' +
-      '<th style="padding:6px 4px;border-bottom:1px solid #111;">Producto</th><th style="padding:6px 4px;border-bottom:1px solid #111;">Zona</th>' +
-      '<th style="padding:6px 4px;border-bottom:1px solid #111;text-align:right;">Cant.</th><th style="padding:6px 4px;border-bottom:1px solid #111;text-align:right;">P. unit.</th><th style="padding:6px 4px;border-bottom:1px solid #111;text-align:right;">Importe</th>' +
-      '</tr></thead><tbody>' + filas + '</tbody></table>' +
-      '<div style="text-align:right;margin-top:16px;page-break-inside:avoid;"><div>IVA incluido (16%): ' + esc(money(iva)) + '</div><div style="font-size:20px;font-weight:bold;margin-top:4px;">Total: ' + esc(money(total)) + '</div></div>' +
-      '<div style="font-size:11px;color:#555;margin-top:30px;">Precios en MXN con IVA incluido. Precios válidos 2026. Sujeto a disponibilidad y compatibilidad con la unidad.</div>' +
-      '</div>';
-    const wrap = document.createElement("div");
-    wrap.style.cssText = "position:absolute;left:0;top:0;width:794px;background:#fff;color:#111;z-index:99999;";
-    wrap.innerHTML = html;
-    document.body.appendChild(wrap);
-    const nombre = (info.invitado.trim() || "Cliente").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_+|_+$/g, "");
-    const fecha = new Date().toLocaleDateString("en-CA");
-    window.scrollTo(0, 0);
-    setBusy(true);
-    setTimeout(() => {
-      window.html2pdf().set({
-        margin: 8,
-        filename: "Cotizacion_" + (nombre || "Cliente") + "_" + fecha + ".pdf",
-        image: { type: "jpeg", quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
-        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-        pagebreak: { mode: ["css", "legacy"] }
-      }).from(wrap).save()
-        .catch(() => setToast("No se pudo generar el PDF"))
-        .finally(() => { if (wrap.parentNode) document.body.removeChild(wrap); setBusy(false); });
-    }, 500);
-  };
+    try {
+      const doc = new JP({ unit: "mm", format: "a4", orientation: "portrait" });
+      const L = 15, R = 195;
+      let y = 20;
+      const fechaTxt = new Date().toLocaleDateString("es-MX");
+      const T = (txt, x, yy, opts) => doc.text(String(txt == null ? "" : txt), x, yy, opts);
 
+      doc.setTextColor(17, 17, 17);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(24);
+      T("LEXUS", L, y);
+      doc.setFontSize(9); T(String(agency || "").toUpperCase(), L, y + 6);
+      doc.setFont("helvetica", "bold"); doc.setFontSize(12);
+      T("Cotización de accesorios", R, y - 2, { align: "right" });
+      doc.setFont("helvetica", "normal"); doc.setFontSize(10);
+      T("Folio " + folio + "  -  " + fechaTxt, R, y + 4, { align: "right" });
+      y += 11;
+      doc.setLineWidth(0.5); doc.line(L, y, R, y);
+      y += 8;
+
+      const dato = (label, val, x, yy) => {
+        doc.setFont("helvetica", "normal"); T(label + " ", x, yy);
+        const w = doc.getTextWidth(label + " ");
+        doc.setFont("helvetica", "bold"); T(val, x + w, yy);
+      };
+      doc.setFontSize(10);
+      dato("Invitado:", info.invitado || "-", L, y);
+      dato("Teléfono del vendedor:", info.tel || "-", 110, y);
+      y += 6;
+      dato("Unidad:", unitObj ? "LEXUS " + unit + " - " + unitObj.type : "-", L, y);
+      dato("Vendedor:", info.vendedor || "-", 110, y);
+      y += 6;
+      if (info.correo) { dato("Correo:", info.correo, L, y); y += 6; }
+      y += 4;
+
+      const head = () => {
+        doc.setFont("helvetica", "bold"); doc.setFontSize(8);
+        T("PRODUCTO", L, y); T("ZONA", 100, y);
+        T("CANT.", 140, y, { align: "right" });
+        T("P. UNIT.", 168, y, { align: "right" });
+        T("IMPORTE", R, y, { align: "right" });
+        y += 2; doc.setLineWidth(0.3); doc.line(L, y, R, y);
+        y += 6;
+      };
+      head();
+
+      lines.forEach(({ p, qty }) => {
+        const nombreP = p.name + (p.install ? " (Incluye instalación e IVA)" : "");
+        doc.setFont("helvetica", "normal"); doc.setFontSize(9);
+        const partes = doc.splitTextToSize(nombreP, 80);
+        const alto = partes.length * 4.5 + 3;
+        if (y + alto > 275) { doc.addPage(); y = 20; head(); doc.setFont("helvetica", "normal"); doc.setFontSize(9); }
+        T(partes, L, y);
+        T(ZONES[p.zone], 100, y);
+        T(String(qty), 140, y, { align: "right" });
+        T(money(p.price), 168, y, { align: "right" });
+        T(money(p.price * qty), R, y, { align: "right" });
+        y += alto - 1;
+        doc.setDrawColor(200, 200, 200); doc.setLineWidth(0.2); doc.line(L, y, R, y);
+        doc.setDrawColor(0, 0, 0);
+        y += 5;
+      });
+
+      if (y > 255) { doc.addPage(); y = 20; }
+      y += 4;
+      doc.setFont("helvetica", "normal"); doc.setFontSize(10);
+      T("IVA incluido (16%): " + money(iva), R, y, { align: "right" });
+      y += 8;
+      doc.setFont("helvetica", "bold"); doc.setFontSize(15);
+      T("Total: " + money(total), R, y, { align: "right" });
+      y += 14;
+      doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(90, 90, 90);
+      T("Precios en MXN con IVA incluido. Precios válidos 2026. Sujeto a disponibilidad y compatibilidad con la unidad.", L, y, { maxWidth: 180 });
+
+      const nombre = (info.invitado.trim() || "Cliente").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+      const fecha = new Date().toLocaleDateString("en-CA");
+      doc.save("Cotizacion_" + (nombre || "Cliente") + "_" + fecha + ".pdf");
+    } catch (e) {
+      console.error(e);
+      setToast("No se pudo generar el PDF");
+    }
+  };
   const steps = [["1", "Unidad"], ["2", "Accesorios"], ["3", "XPEL"]];
 
   return (
