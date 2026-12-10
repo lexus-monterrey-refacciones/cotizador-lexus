@@ -501,7 +501,7 @@ function App() {
               </div>
             )}
             <div className="p-3 grid grid-cols-2 gap-2 border-b border-neutral-200">
-              <input className={"col-span-2 border px-2 py-1.5 text-sm focus:outline-none focus:border-neutral-900 " + (info.invitado.trim() ? "border-neutral-300" : "border-red-400")} placeholder="Invitado (cliente) *" value={info.invitado} onChange={(e) => setInfo({ ...info, invitado: e.target.value })} />
+              <input className={"col-span-2 border px-2 py-1.5 text-sm focus:outline-none focus:border-neutral-900 " + (info.invitado.trim() ? "border-neutral-300" : "border-red-400")} placeholder="Invitado" value={info.invitado} onChange={(e) => setInfo({ ...info, invitado: e.target.value })} />
               {/* NUEVO: campo de correo del invitado */}
               <input type="email" className="col-span-2 border border-neutral-300 px-2 py-1.5 text-sm focus:outline-none focus:border-neutral-900" placeholder="Correo del invitado" value={info.correo} onChange={(e) => setInfo({ ...info, correo: e.target.value })} />
               <input className="border border-neutral-300 px-2 py-1.5 text-sm focus:outline-none focus:border-neutral-900" placeholder="Teléfono" value={info.tel} onChange={(e) => setInfo({ ...info, tel: e.target.value })} />
