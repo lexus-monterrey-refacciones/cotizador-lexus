@@ -73,7 +73,7 @@ const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; }
 const money = (n) => (n || 0).toLocaleString("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 });
 const GROUPS = { acc: "Accesorios", pro: "Protección de pintura e interior", xpel: "XPEL" };
 const ZONES = { int: "Interior", ext: "Exterior" };
-const EMPTY_INFO = { vendedor: "", invitado: "", tel: "" };
+const EMPTY_INFO = { vendedor: "", invitado: "", tel: "", correo: "" }; // NUEVO: correo
 
 function Tag({ children, dark }) {
   return <span className={"inline-block text-xs px-1.5 py-0.5 border " + (dark ? "bg-neutral-900 text-white border-neutral-900" : "border-neutral-300 text-neutral-600")}>{children}</span>;
@@ -502,6 +502,8 @@ function App() {
             )}
             <div className="p-3 grid grid-cols-2 gap-2 border-b border-neutral-200">
               <input className={"col-span-2 border px-2 py-1.5 text-sm focus:outline-none focus:border-neutral-900 " + (info.invitado.trim() ? "border-neutral-300" : "border-red-400")} placeholder="Invitado (cliente) *" value={info.invitado} onChange={(e) => setInfo({ ...info, invitado: e.target.value })} />
+              {/* NUEVO: campo de correo del invitado */}
+              <input type="email" className="col-span-2 border border-neutral-300 px-2 py-1.5 text-sm focus:outline-none focus:border-neutral-900" placeholder="Correo del invitado (opcional)" value={info.correo} onChange={(e) => setInfo({ ...info, correo: e.target.value })} />
               <input className="border border-neutral-300 px-2 py-1.5 text-sm focus:outline-none focus:border-neutral-900" placeholder="Teléfono" value={info.tel} onChange={(e) => setInfo({ ...info, tel: e.target.value })} />
               <input className={"border px-2 py-1.5 text-sm focus:outline-none focus:border-neutral-900 " + (info.vendedor.trim() ? "border-neutral-300" : "border-red-400")} placeholder="Vendedor *" value={info.vendedor} onChange={(e) => setInfo({ ...info, vendedor: e.target.value })} />
             </div>
@@ -588,6 +590,8 @@ function App() {
           <div>Teléfono: <b>{info.tel || "—"}</b></div>
           <div>Unidad: <b>{unitObj ? "LEXUS " + unit + " · " + unitObj.type : "—"}</b></div>
           <div>Vendedor: <b>{info.vendedor || "—"}</b></div>
+          {/* NUEVO: correo del invitado, solo si lo escriben */}
+          {info.correo && <div className="col-span-2">Correo: <b>{info.correo}</b></div>}
         </div>
         <table className="w-full text-sm border-collapse">
           <thead><tr className="border-b border-neutral-900 text-left text-xs uppercase tracking-widest"><th className="py-1.5">Producto</th><th>Zona</th><th className="text-right">Cant.</th><th className="text-right">P. unit.</th><th className="text-right">Importe</th></tr></thead>
