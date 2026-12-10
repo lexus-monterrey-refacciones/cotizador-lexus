@@ -318,6 +318,7 @@ function App() {
   const [detail, setDetail] = useState(null);
   const [editing, setEditing] = useState(false);
   const [toast, setToast] = useState("");
+  const [busy, setBusy] = useState(false); // NUEVO: mientras se genera el PDF
   const [folio] = useState(() => "LX-" + Date.now().toString().slice(-6));
 
   useEffect(() => auth.onAuthStateChanged(setUser), []);
@@ -368,14 +369,49 @@ function App() {
 
   const clear = () => { if (confirm("¿Iniciar una nueva cotización?")) { setCart({}); setUnit(null); setStep(1); setInfo({ ...EMPTY_INFO }); } };
 
-  const finalize = () => {
-    if (!info.vendedor.trim() || !info.invitado.trim()) { setToast("Captura Vendedor e Invitado para continuar"); return; }
+  // NUEVO: validación + registro en historial (lo usan Imprimir y Descargar PDF)
+  const registrar = () => {
+    if (!info.vendedor.trim() || !info.invitado.trim()) { setToast("Captura Vendedor e Invitado para continuar"); return false; }
     db.collection("quotes").add({
       folio, vendedor: info.vendedor.trim(), invitado: info.invitado.trim(), tel: info.tel || "", unit, total,
       lines: lines.map(({ p, qty }) => ({ id: p.id, name: p.name, qty, price: p.price })),
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     }).catch(() => {});
+    return true;
+  };
+
+  const finalize = () => {
+    if (!registrar()) return;
     window.print();
+  };
+
+  // NUEVO: descargar la cotización como archivo PDF
+  const downloadPdf = () => {
+    if (busy) return;
+    if (!window.html2pdf) { setToast("No cargó la librería de PDF. Revisa index.html"); return; }
+    if (!registrar()) return;
+    const src = document.getElementById("hoja-cotizacion");
+    if (!src) return;
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "position:fixed;left:0;top:0;width:794px;background:#fff;z-index:-1;";
+    const clone = src.cloneNode(true);
+    clone.removeAttribute("id");
+    clone.style.display = "block";
+    wrap.appendChild(clone);
+    document.body.appendChild(wrap);
+    const nombre = (info.invitado.trim() || "Cliente").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+    const fecha = new Date().toLocaleDateString("en-CA");
+    setBusy(true);
+    window.html2pdf().set({
+      margin: 0,
+      filename: "Cotizacion_" + (nombre || "Cliente") + "_" + fecha + ".pdf",
+      image: { type: "jpeg", quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
+      jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+      pagebreak: { mode: ["css", "legacy"] }
+    }).from(clone).save()
+      .catch(() => setToast("No se pudo generar el PDF"))
+      .then(() => { document.body.removeChild(wrap); setBusy(false); });
   };
 
   const steps = [["1", "Unidad"], ["2", "Accesorios"], ["3", "XPEL"]];
@@ -529,9 +565,13 @@ function App() {
               <div className="flex justify-between text-neutral-500"><span>IVA incluido (16%)</span><span className="tabular-nums">{money(iva)}</span></div>
               <div className="flex justify-between text-lg font-bold"><span>Total</span><span className="tabular-nums">{money(total)}</span></div>
             </div>
-            <div className="p-3 pt-0 flex gap-2">
-              <button onClick={clear} className="flex-1 border border-neutral-300 text-xs uppercase tracking-widest py-2.5 hover:bg-neutral-100">Nueva</button>
-              <button disabled={!lines.length} onClick={finalize} className="flex-1 bg-neutral-900 text-white text-xs uppercase tracking-widest py-2.5 hover:bg-neutral-700 disabled:bg-neutral-300 disabled:cursor-not-allowed"><i className="fa-solid fa-print mr-1.5"></i>Imprimir / PDF</button>
+            {/* NUEVO: botones Descargar PDF e Imprimir */}
+            <div className="p-3 pt-0 space-y-2">
+              <div className="flex gap-2">
+                <button disabled={!lines.length || busy} onClick={downloadPdf} className="flex-1 bg-neutral-900 text-white text-xs uppercase tracking-widest py-2.5 hover:bg-neutral-700 disabled:bg-neutral-300 disabled:cursor-not-allowed"><i className="fa-solid fa-file-arrow-down mr-1.5"></i>{busy ? "Generando…" : "Descargar PDF"}</button>
+                <button disabled={!lines.length} onClick={finalize} className="flex-1 border border-neutral-900 text-neutral-900 text-xs uppercase tracking-widest py-2.5 hover:bg-neutral-900 hover:text-white transition-colors disabled:border-neutral-300 disabled:text-neutral-400 disabled:hover:bg-transparent disabled:cursor-not-allowed"><i className="fa-solid fa-print mr-1.5"></i>Imprimir</button>
+              </div>
+              <button onClick={clear} className="w-full border border-neutral-300 text-xs uppercase tracking-widest py-2.5 hover:bg-neutral-100">Nueva</button>
             </div>
           </aside>
         </div>
@@ -580,7 +620,8 @@ function App() {
           onReset={() => { setProducts(DEFAULT_PRODUCTS); setUnits(DEFAULT_UNITS); setCart({}); }} />
       )}
 
-      <div className="print-only p-8 text-neutral-900">
+      {/* NUEVO: id="hoja-cotizacion" para generar el PDF */}
+      <div id="hoja-cotizacion" className="print-only p-8 text-neutral-900">
         <div className="flex justify-between items-end border-b-2 border-neutral-900 pb-3">
           <div><div className="text-2xl tracking-widest font-light">LEXUS</div><div className="text-xs uppercase tracking-widest">{agency}</div></div>
           <div className="text-right text-sm"><div className="font-bold">Cotización de accesorios</div><div>Folio {folio} · {new Date().toLocaleDateString("es-MX")}</div></div>
