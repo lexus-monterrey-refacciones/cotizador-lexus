@@ -99,7 +99,7 @@ function ProductCard({ p, qty, onOpen, onAdd }) {
       <div className="p-2.5 flex flex-col gap-1.5 flex-1">
         <div className="text-sm font-semibold leading-tight text-neutral-900">{p.name}</div>
         <div className="flex flex-wrap gap-1">
-          {p.install ? <Tag>Incluye instalación e IVA</Tag> : /tapete/i.test(p.name) && <Tag>IVA incluido</Tag>}
+          {/tapete/i.test(p.name) ? <Tag>IVA incluido</Tag> : <Tag>Incluye instalación e IVA</Tag>}
           {p.req && <Tag>Req. aditamento</Tag>}
           {p.compat.length === 1 && <Tag dark>Solo {p.compat[0]}</Tag>}
         </div>
