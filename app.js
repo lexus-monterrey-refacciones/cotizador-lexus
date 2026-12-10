@@ -390,33 +390,56 @@ function App() {
     if (busy) return;
     if (!window.html2pdf) { setToast("No cargó la librería de PDF. Revisa index.html"); return; }
     if (!registrar()) return;
-    const src = document.getElementById("hoja-cotizacion");
-    if (!src) return;
+    const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const fechaTxt = new Date().toLocaleDateString("es-MX");
+    const filas = lines.map(({ p, qty }) =>
+      '<tr style="page-break-inside:avoid;">' +
+      '<td style="padding:7px 4px;border-bottom:1px solid #ccc;">' + esc(p.name) + (p.install ? " (Incluye instalación e IVA)" : "") + '</td>' +
+      '<td style="padding:7px 4px;border-bottom:1px solid #ccc;">' + esc(ZONES[p.zone]) + '</td>' +
+      '<td style="padding:7px 4px;border-bottom:1px solid #ccc;text-align:right;">' + qty + '</td>' +
+      '<td style="padding:7px 4px;border-bottom:1px solid #ccc;text-align:right;">' + esc(money(p.price)) + '</td>' +
+      '<td style="padding:7px 4px;border-bottom:1px solid #ccc;text-align:right;">' + esc(money(p.price * qty)) + '</td>' +
+      '</tr>'
+    ).join("");
+    const html =
+      '<div style="width:794px;box-sizing:border-box;padding:40px;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif;font-size:13px;">' +
+      '<table style="width:100%;border-collapse:collapse;border-bottom:2px solid #111;margin-bottom:16px;"><tr>' +
+      '<td style="padding-bottom:10px;"><div style="font-size:26px;letter-spacing:6px;font-weight:300;">LEXUS</div><div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;">' + esc(agency) + '</div></td>' +
+      '<td style="padding-bottom:10px;text-align:right;"><div style="font-weight:bold;font-size:14px;">Cotización de accesorios</div><div>Folio ' + esc(folio) + ' · ' + fechaTxt + '</div></td>' +
+      '</tr></table>' +
+      '<table style="width:100%;border-collapse:collapse;margin-bottom:16px;">' +
+      '<tr><td style="padding:3px 0;width:50%;">Invitado: <b>' + esc(info.invitado || "—") + '</b></td><td style="padding:3px 0;">Teléfono del vendedor: <b>' + esc(info.tel || "—") + '</b></td></tr>' +
+      '<tr><td style="padding:3px 0;">Unidad: <b>' + esc(unitObj ? "LEXUS " + unit + " · " + unitObj.type : "—") + '</b></td><td style="padding:3px 0;">Vendedor: <b>' + esc(info.vendedor || "—") + '</b></td></tr>' +
+      (info.correo ? '<tr><td colspan="2" style="padding:3px 0;">Correo: <b>' + esc(info.correo) + '</b></td></tr>' : '') +
+      '</table>' +
+      '<table style="width:100%;border-collapse:collapse;">' +
+      '<thead><tr style="border-bottom:1px solid #111;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:1px;">' +
+      '<th style="padding:6px 4px;border-bottom:1px solid #111;">Producto</th><th style="padding:6px 4px;border-bottom:1px solid #111;">Zona</th>' +
+      '<th style="padding:6px 4px;border-bottom:1px solid #111;text-align:right;">Cant.</th><th style="padding:6px 4px;border-bottom:1px solid #111;text-align:right;">P. unit.</th><th style="padding:6px 4px;border-bottom:1px solid #111;text-align:right;">Importe</th>' +
+      '</tr></thead><tbody>' + filas + '</tbody></table>' +
+      '<div style="text-align:right;margin-top:16px;page-break-inside:avoid;"><div>IVA incluido (16%): ' + esc(money(iva)) + '</div><div style="font-size:20px;font-weight:bold;margin-top:4px;">Total: ' + esc(money(total)) + '</div></div>' +
+      '<div style="font-size:11px;color:#555;margin-top:30px;">Precios en MXN con IVA incluido. Precios válidos 2026. Sujeto a disponibilidad y compatibilidad con la unidad.</div>' +
+      '</div>';
     const wrap = document.createElement("div");
-    wrap.style.cssText = "position:absolute;left:0;top:0;width:794px;background:#fff;z-index:99999;";
-    const clone = src.cloneNode(true);
-    clone.removeAttribute("id");
-    clone.classList.remove("print-only");
-    clone.style.cssText = "display:block;width:794px;max-width:794px;height:auto;margin:0;box-sizing:border-box;background:#fff;color:#111;padding:40px;";
-    wrap.appendChild(clone);
+    wrap.style.cssText = "position:absolute;left:0;top:0;width:794px;background:#fff;color:#111;z-index:99999;";
+    wrap.innerHTML = html;
     document.body.appendChild(wrap);
-    wrap.querySelectorAll("tr").forEach((el) => { el.style.pageBreakInside = "avoid"; el.style.breakInside = "avoid"; });
     const nombre = (info.invitado.trim() || "Cliente").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_+|_+$/g, "");
     const fecha = new Date().toLocaleDateString("en-CA");
     window.scrollTo(0, 0);
     setBusy(true);
     setTimeout(() => {
       window.html2pdf().set({
-        margin: [8, 0, 8, 0],
+        margin: 8,
         filename: "Cotizacion_" + (nombre || "Cliente") + "_" + fecha + ".pdf",
         image: { type: "jpeg", quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0, x: 0, y: 0, windowWidth: 794, backgroundColor: "#ffffff" },
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
         jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-        pagebreak: { mode: ["css", "legacy"], avoid: "tr" }
+        pagebreak: { mode: ["css", "legacy"] }
       }).from(wrap).save()
         .catch(() => setToast("No se pudo generar el PDF"))
         .finally(() => { if (wrap.parentNode) document.body.removeChild(wrap); setBusy(false); });
-    }, 400);
+    }, 500);
   };
 
   const steps = [["1", "Unidad"], ["2", "Accesorios"], ["3", "XPEL"]];
