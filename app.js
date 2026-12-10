@@ -18,14 +18,14 @@ const MODELS = ["UX", "ES", "IS", "NX", "RX", "TX", "GX", "LX"];
 
 // Todas las unidades usan el mismo encuadre: vista 3/4 frontal, auto completo, apuntando hacia la izquierda
 const DEFAULT_UNITS = [
-  { code: "UX", type: "Crossover compacto", img: "https://gtgaragetalk.com/wp-content/uploads/2026/10/2027-lexus-rz-350e-front-three-quarter-1180x786.webp", alt: "Lexus UX crossover front three-quarter view, full car, parked, clean neutral background" },
-  { code: "ES", type: "Sedán ejecutivo", img: "https://hips.hearstapps.com/mtg-prod/65b686a7c3a3c10008c06743/1004-01-2010-lexus-es350-front-three-quarter-view.jpg?w=768&width=768&q=75&format=webp", alt: "Lexus ES sedan front three-quarter view, full car, parked, clean neutral background" },
-  { code: "IS", type: "Sedán deportivo", img: "https://www.rippercars.com.au/_next/image?url=%2Fvehicles%2F1FY7VQ%2F01.jpg&w=3840&q=75", alt: "Lexus IS sedan front three-quarter view, full car, parked, clean neutral background" },
-  { code: "NX", type: "SUV compacta", img: "https://autotrader.co.nz/wp-content/uploads/2026/11/2027-lexus-nx-front-three-quarter.jpg", alt: "Lexus NX SUV front three-quarter view, full car, parked, clean neutral background" },
-  { code: "RX", type: "SUV mediana", img: "https://www.infinitiofwilmington.com/static/dealer-22222/SEO/2027_QX60/Exterior/2027_INFINITI_QX60_Exterior_Hero.webp", alt: "Lexus RX SUV front three-quarter view, full car, parked, clean neutral background" },
-  { code: "TX", type: "SUV de tres filas", img: "https://autoimage.capitalone.com/cms/Auto/assets/images/4136-hero-2026-lexus-tx-550h-luxury-matador-red-mica-front-quarter.jpg", alt: "Lexus TX three-row SUV front three-quarter view, full car, parked, clean neutral background" },
-  { code: "GX", type: "SUV todoterreno", img: "https://hips.hearstapps.com/mtg-prod/65a42c8be5ab5600084fa0c3/2016-lexus-gx-460-front-three-quarter-07.jpg?fill=16:9&resize=1600:*", alt: "Lexus GX SUV front three-quarter view, full car, parked, clean neutral background" },
-  { code: "LX", type: "SUV de lujo", img: "https://www.providenceauto.co.uk/cars/lexus-lx-500d-sports-luxury/01-front-three-quarter.webp", alt: "Lexus LX SUV front three-quarter view, full car, parked, clean neutral background" },
+  { code: "UX", type: "Crossover compacto", img: "https://cdn-datak.motork.net/configurator-imgs/cars/es/800/LEXUS/UX/32614_TODOTERRENO-5-PUERTAS/lexus-ux-2018-back-side-5.jpg" },
+  { code: "ES", type: "Sedán ejecutivo", img: "https://cdn-datak.motork.net/configurator-imgs/cars/es/800/LEXUS/ES/52973_SALOON-4-DOORS/lexus-es-front-view.jpg" },
+  { code: "IS", type: "Sedán deportivo", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTWxqOOq4kIZkKs1qxa5bx0IPSBQKF9DzI7F3KPfTciPZVUT4vH7au3Ie3o&s=10" },
+  { code: "NX", type: "SUV compacta", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRjvqg3tySmyLiKXFPwYJunCV5tdDfgqDbGXHh3ArDYAg&s=10" },
+  { code: "RX", type: "SUV mediana", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQs4BR0e-iEERdlUWE-Qt1PGK8uNuNlUnBv6R9fDzcvtg&s=10" },
+  { code: "TX", type: "SUV de tres filas", img: "https://autoimage.capitalone.com/cms/Auto/assets/images/4136-hero-2026-lexus-tx-550h-luxury-matador-red-mica-front-quarter.jpg" },
+  { code: "GX", type: "SUV todoterreno", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS5C5O7sj1FF2SBLAzKuBKYmZu-VZ8dSrl_5YzTYQz3gg&s" },
+  { code: "LX", type: "SUV de lujo", img: "https://delivery.lcom.assetscs.lexus.com/adobe/assets/urn:aaid:aem:39fa5966-13e9-40a0-9087-0f8a5aa508e9/as/LX-Hybrid-Gallery-Modelpage-Mobile-960x541-%20LEX-LXH-MY25-0026.jpg?width=960&height=541" },
 ];
 
 const ALL = MODELS;
