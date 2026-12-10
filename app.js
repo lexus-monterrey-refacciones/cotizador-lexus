@@ -334,7 +334,6 @@ function Editor({ products, setProducts, units, setUnits, agency, setAgency, onC
           <div className="bg-white border border-neutral-200 p-4 space-y-4">
             <div><label className={lab}>Nombre de la agencia (aparece en la cotización impresa)</label><input className={inp} value={agency} onChange={(e) => setAgency(e.target.value)} /></div>
             <div className="text-xs text-neutral-500">Los cambios se guardan en la nube y se ven en todos los dispositivos.</div>
-            <button onClick={() => { if (confirm("¿Restaurar el catálogo original de los PDF? Se perderán tus cambios.")) onReset(); }} className="text-xs uppercase tracking-widest border border-neutral-900 px-3 py-2 hover:bg-neutral-900 hover:text-white transition-colors">Restaurar catálogo original</button>
           </div>
         )}
 
